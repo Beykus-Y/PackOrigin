@@ -1,0 +1,5 @@
+{
+  "commands.packorigin.invalid": "PackOrigin: недопустимый идентификатор рецепта.",
+  "commands.packorigin.static": "PackOrigin %1$s | приоритетный ресурс: %2$s | перекрытые паки (от высокого к низкому приоритету): %3$s",
+  "commands.packorigin.evidence": "PackOrigin, проверка активного рецепта: %1$s | фактическое происхождение: неизвестно"
+}

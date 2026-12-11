@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "packorigin",
+  "version": "${version}",
+  "name": "PackOrigin",
+  "description": "Inspect the current static datapack winner and evidence for a live recipe.",
+  "authors": [
+    "PackOrigin contributors"
+  ],
+  "contact": {
+    "sources": "https://github.com/Beykus-Y/PackOrigin",
+    "issues": "https://github.com/Beykus-Y/PackOrigin/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/packorigin/icon.png",
+  "environment": "server",
+  "entrypoints": {
+    "main": [
+      "io.github.beykusy.packorigin.PackOrigin"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.4",
+    "java": ">=25",
+    "fabric-api": ">=0.169.3+26.4"
+  }
+}
