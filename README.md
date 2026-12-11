@@ -9,8 +9,9 @@ vanilla admin command permission (operator level 3 by default). Example:
 Install the mod and Fabric API on the server: Minecraft **26.4**, Java 25,
 Fabric Loader **0.20.1+**, Fabric API **0.169.3+26.4**. Players do not need a
 modded client to run commands. English and Russian documentation and translation
-resources are included; the dedicated console and stock clients use the
-English fallback when client translations are unavailable.
+resources are included; even without the client resources, a stock client
+advertising `ru_ru` receives Russian fallback text. The console and other
+locales receive English.
 
 - **Static winner**: the server's currently visible resource provider for
   exactly the recipe ID, with shadowed visible packs highest to lowest.
@@ -43,7 +44,8 @@ the admin requesting it.
 
 Minecraft Java 26.4, Java 25, Fabric Loader 0.20.1 и Fabric API 0.169.3+26.4.
 Установка только на сервер, клиентский мод не требуется. На обычном клиенте
-и в консоли вывод на английском, если словарь мода недоступен.
+и в консоли вывод на английском, за исключением клиента с языком `ru_ru`:
+он получает русский текст прямо с сервера.
 
 ## Build and verification
 

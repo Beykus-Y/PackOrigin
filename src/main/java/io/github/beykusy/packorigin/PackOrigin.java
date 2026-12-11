@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IdentifierArgument;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 
@@ -26,17 +25,14 @@ public final class PackOrigin implements ModInitializer {
         // Defense in depth: no registry or resources are touched before checking permission and the bounded ID.
         if (!source.permissions().hasPermission(Permissions.COMMANDS_ADMIN)) return 0;
         if (!RecipeProbe.acceptedId(id)) {
-            source.sendFailure(message("invalid", "PackOrigin: unsupported recipe identifier."));
+            source.sendFailure(CommandMessages.message(CommandMessages.languageOf(source), "invalid"));
             return 0;
         }
         RecipeProbe.Report report = RecipeProbe.inspect(source.getServer(), id);
-        source.sendSuccess(() -> message("static", "PackOrigin %1$s | static winner: %2$s | shadowed (high to low): %3$s",
+        String language = CommandMessages.languageOf(source);
+        source.sendSuccess(() -> CommandMessages.message(language, "static",
             id.toString(), report.winner(), report.shadowed()), false);
-        source.sendSuccess(() -> message("evidence", "PackOrigin live evidence: %1$s | effective origin: unknown", report.evidence().name()), false);
+        source.sendSuccess(() -> CommandMessages.message(language, "evidence", report.evidence().name()), false);
         return 1;
-    }
-
-    private static Component message(String key, String fallback, Object... args) {
-        return Component.translatableWithFallback("commands.packorigin." + key, fallback, args);
     }
 }
