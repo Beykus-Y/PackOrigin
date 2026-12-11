@@ -34,6 +34,14 @@ public final class PackOriginTests {
         var vanilla = RecipeProbe.inspect(server, Identifier.parse("minecraft:stone_slab_from_stone_stonecutting"));
         test.assertTrue(vanilla.evidence() == RecipeProbe.Evidence.STATIC_MATCH, "vanilla stonecutting must match its live definition");
         test.assertTrue(!vanilla.winner().equals("unknown"), "active Minecraft resource manager must prove a static winner");
+        for (String id : new String[]{"minecraft:crafting_table", "minecraft:oak_planks"}) {
+            var crafting = RecipeProbe.inspect(server, Identifier.parse(id));
+            test.assertTrue(crafting.evidence() == RecipeProbe.Evidence.STATIC_MATCH,
+                "vanilla shaped and shapeless recipe match required for " + id);
+        }
+        var unsupported = RecipeProbe.inspect(server, Identifier.parse("minecraft:stone"));
+        test.assertTrue(unsupported.evidence() == RecipeProbe.Evidence.UNSUPPORTED_SERIALIZER,
+            "non-allowlisted recipe serializer must stay unknown");
         var missing = RecipeProbe.inspect(server, Identifier.parse("packorigin:does_not_exist"));
         test.assertTrue(missing.evidence() == RecipeProbe.Evidence.NO_STATIC_RESOURCE && missing.winner().equals("unknown"),
             "missing static pack must not be attributed");

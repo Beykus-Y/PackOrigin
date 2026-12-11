@@ -1,6 +1,8 @@
 pluginManagement {
     repositories {
         maven { url = 'https://maven.fabricmc.net/' }
+        // Fabric upstream uses this Central mirror on hosted CI to avoid runner-IP rate limits.
+        if (System.getenv('GITHUB_ACTIONS') == 'true') maven { url = 'https://maven-central-eu.storage-download.googleapis.com/maven2/' }
         gradlePluginPortal()
     }
 }

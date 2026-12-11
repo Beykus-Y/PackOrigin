@@ -4,7 +4,10 @@ plugins {
 group = 'io.github.beykusy'
 version = project.mod_version
 
-repositories { mavenCentral() }
+repositories {
+    if (System.getenv('GITHUB_ACTIONS') == 'true') maven { url = 'https://maven-central-eu.storage-download.googleapis.com/maven2/' }
+    mavenCentral()
+}
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${loader_version}"
