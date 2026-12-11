@@ -7,6 +7,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 
 public final class PackOrigin implements ModInitializer {
@@ -16,7 +17,7 @@ public final class PackOrigin implements ModInitializer {
 
     static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("packorigin")
-            .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
+            .requires(Commands.<CommandSourceStack>hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_ADMIN)))
             .then(Commands.literal("recipe").then(Commands.argument("id", IdentifierArgument.id())
                 .executes(context -> report(context.getSource(), IdentifierArgument.getId(context, "id"))))));
     }
