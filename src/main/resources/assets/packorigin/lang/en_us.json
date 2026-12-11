@@ -1,0 +1,5 @@
+{
+  "commands.packorigin.invalid": "PackOrigin: unsupported recipe identifier.",
+  "commands.packorigin.static": "PackOrigin %1$s | static winner: %2$s | shadowed (high to low): %3$s",
+  "commands.packorigin.evidence": "PackOrigin live evidence: %1$s | effective origin: unknown"
+}
