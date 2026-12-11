@@ -1,15 +1,20 @@
 package io.github.beykusy.packorigin;
 
 import com.mojang.brigadier.CommandDispatcher;
+import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Locale;
 import java.util.List;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.locale.Language;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.permissions.PermissionSet;
@@ -56,8 +61,6 @@ public final class PackOriginTests {
     }
 
     @GameTest public void vanillaLanguageFallbackUsesClientLocale(GameTestHelper test) {
-        test.assertTrue(!Language.getInstance().has("commands.packorigin.static"),
-            "fixture must exercise stock-language rendering without PackOrigin's client resources");
         var player = test.makeMockServerPlayerInLevel();
         var dispatcher = new CommandDispatcher<CommandSourceStack>();
         PackOrigin.register(dispatcher);
@@ -92,7 +95,24 @@ public final class PackOriginTests {
     private static List<String> runLocaleFixture(CommandDispatcher<CommandSourceStack> dispatcher, CommandSourceStack source) {
         var text = new ArrayList<String>();
         var recipient = new CommandSource() {
-            @Override public void sendSystemMessage(Component message) { text.add(message.getString()); }
+            @Override public void sendSystemMessage(Component message) {
+                // Fabric can augment the server's language table. Check the actual packet fallback instead of
+                // rendering through that table; stock clients with no PackOrigin key choose this fallback.
+                var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), source.getServer().registryAccess());
+                try {
+                    ClientboundSystemChatPacket.STREAM_CODEC.encode(buffer, new ClientboundSystemChatPacket(message, false));
+                    var decoded = ClientboundSystemChatPacket.STREAM_CODEC.decode(buffer);
+                    if (!(decoded.content().getContents() instanceof TranslatableContents contents)
+                        || !contents.getKey().startsWith("commands.packorigin.") || contents.getFallback() == null) {
+                        throw new AssertionError("wire component must carry a PackOrigin translation key and fallback");
+                    }
+                    var values = Arrays.stream(contents.getArgs())
+                        .map(value -> value instanceof Component component ? component.getString() : value).toArray();
+                    text.add(String.format(Locale.ROOT, contents.getFallback(), values));
+                } finally {
+                    buffer.release();
+                }
+            }
             @Override public boolean acceptsSuccess() { return true; }
             @Override public boolean acceptsFailure() { return true; }
             @Override public boolean shouldInformAdmins() { return false; }
