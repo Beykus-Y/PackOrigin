@@ -101,6 +101,16 @@ with tempfile.TemporaryDirectory(prefix="packorigin-test-") as directory:
         query("file/20-high", "file/10-low", "CHANGED_OR_INVALID")
         send("reload")
         query("file/20-high", "file/10-low", "STATIC_MATCH", takes_time=True)
+        # A critical registry load error must not replace the live registry with a partial one.
+        broken = work / "world/datapacks/20-high/data/origincheck/recipe/broken.json"
+        broken.write_text("{ broken")
+        send("reload")
+        expect(lambda row: "Failed to execute reload" in row, timeout=40)
+        query("file/20-high", "file/10-low", "STATIC_MATCH")
+        send("packorigin recipe origincheck:broken")
+        expect(lambda row: "PackOrigin origincheck:broken | static winner: file/20-high" in row)
+        expect(lambda row: "live evidence: NO_LIVE_RECIPE | effective origin: unknown" in row)
+        broken.unlink()
         send('datapack disable "file/20-high"')
         query("file/10-low", "none", "STATIC_MATCH", takes_time=True)
         send("packorigin recipe origincheck:absent")
@@ -114,4 +124,4 @@ with tempfile.TemporaryDirectory(prefix="packorigin-test-") as directory:
             process.kill()
             process.wait()
         thread.join(timeout=5)
-print("Packaged dedicated server verified datapack precedence, changed-file unknown, reload, fallback and absence.")
+print("Packaged dedicated server verified datapack precedence, changed-file unknown, reload, failed-reload retention, fallback and absence.")
