@@ -21,23 +21,30 @@ import net.minecraft.server.permissions.PermissionSet;
 
 public final class PackOriginTests {
     @GameTest public void nonOperatorCannotInvoke(GameTestHelper test) {
-        var dispatcher = new CommandDispatcher<CommandSourceStack>();
-        PackOrigin.register(dispatcher);
-        var source = test.getLevel().getServer().createCommandSourceStack().withPermission(PermissionSet.NO_PERMISSIONS);
-        boolean denied = false;
-        try {
-            dispatcher.execute("packorigin recipe minecraft:stone_slab_from_stone_stonecutting", source);
-        } catch (CommandSyntaxException rejected) {
-            denied = true;
-        }
-        test.assertTrue(denied, "command must be unavailable to a source without operator permissions");
-        try {
-            test.assertTrue(dispatcher.execute("packorigin recipe minecraft:stone_slab_from_stone_stonecutting",
-                source.withPermission(PermissionSet.ALL_PERMISSIONS)) == 1, "admin fixture must actually execute");
-        } catch (CommandSyntaxException rejected) {
-            throw new IllegalStateException("admin fixture was unexpectedly denied", rejected);
-        }
+        var server = test.getLevel().getServer();
+        var commands = server.getCommands();
+        String command = "packorigin recipe minecraft:stone_slab_from_stone_stonecutting";
+        var received = new ArrayList<Component>();
+        var recipient = new CommandSource() {
+            @Override public void sendSystemMessage(Component message) { received.add(message); }
+            @Override public boolean acceptsSuccess() { return true; }
+            @Override public boolean acceptsFailure() { return true; }
+            @Override public boolean shouldInformAdmins() { return false; }
+        };
+        var source = server.createCommandSourceStack().withSource(recipient);
+        commands.performPrefixedCommand(source.withPermission(PermissionSet.NO_PERMISSIONS), command);
+        test.assertTrue(!received.isEmpty() && received.stream().noneMatch(PackOriginTests::isPackOriginMessage),
+            "the live command path must reject a non-admin without exposing a PackOrigin response");
+        received.clear();
+        commands.performPrefixedCommand(source.withPermission(PermissionSet.ALL_PERMISSIONS), command);
+        test.assertTrue(received.size() == 2 && received.stream().allMatch(PackOriginTests::isPackOriginMessage),
+            "the Fabric-registered live admin command must return both report components");
         test.succeed();
+    }
+
+    private static boolean isPackOriginMessage(Component message) {
+        return message.getContents() instanceof TranslatableContents contents
+            && contents.getKey().startsWith("commands.packorigin.");
     }
 
     @GameTest public void knownAndMissingRecipeEvidence(GameTestHelper test) {
