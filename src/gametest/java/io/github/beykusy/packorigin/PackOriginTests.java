@@ -21,9 +21,12 @@ import net.minecraft.server.permissions.PermissionSet;
 
 public final class PackOriginTests {
     @GameTest public void nonOperatorCannotInvoke(GameTestHelper test) {
-        var dispatcher = new CommandDispatcher<CommandSourceStack>();
-        PackOrigin.register(dispatcher);
-        var source = test.getLevel().getServer().createCommandSourceStack().withPermission(PermissionSet.NO_PERMISSIONS);
+        var server = test.getLevel().getServer();
+        var dispatcher = server.getCommands().getDispatcher();
+        var source = server.createCommandSourceStack().withPermission(PermissionSet.NO_PERMISSIONS);
+        var registered = dispatcher.getRoot().getChild("packorigin");
+        test.assertTrue(registered != null, "Fabric must register the command in the live server dispatcher");
+        test.assertTrue(!registered.canUse(source), "the live command tree must hide the command from non-admin sources");
         boolean denied = false;
         try {
             dispatcher.execute("packorigin recipe minecraft:stone_slab_from_stone_stonecutting", source);
